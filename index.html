@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loworth — Consultas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #312D2A;
+  --bg2:       #2A2724;
+  --bg3:       #252220;
+  --surface:   #3A3532;
+  --border:    #4A4440;
+  --border2:   #5E5650;
+  --tan:       #D4C4A8;
+  --tan-dim:   #B0A088;
+  --tan-fade:  #8C7C66;
+  --tan-ghost: #5E5244;
+  --tan-soft:  rgba(212,196,168,0.09);
+  --tan-glow:  rgba(212,196,168,0.04);
+  --white:     #EDE5D8;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: 'Cormorant Garamond', serif;
+  background: var(--bg);
+  color: var(--tan);
+  font-size: 17px;
+  line-height: 1.65;
+  font-weight: 400;
+  overflow-x: hidden;
+}
+
+/* ── SCREENS ── */
+.screen {
+  display: none;
+  min-height: 100vh;
+  padding: 0 20px 80px;
+  animation: fadeUp 0.4s ease both;
+}
+.screen.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.inner {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap {
+  padding: 28px 0 0;
+  margin-bottom: 0;
+}
+
+.progress-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.p-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.p-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--tan-ghost);
+  flex-shrink: 0;
+  transition: all 0.3s;
+  background: var(--bg);
+}
+
+.p-step.done .p-dot {
+  background: var(--tan-ghost);
+  border-color: var(--tan-ghost);
+  color: var(--bg3);
+}
+
+.p-step.active .p-dot {
+  border-color: var(--tan);
+  color: var(--tan);
+}
+
+.p-label {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tan-ghost);
+  transition: color 0.3s;
+  white-space: nowrap;
+}
+
+.p-step.active .p-label { color: var(--tan-dim); }
+.p-step.done .p-label { color: var(--tan-ghost); }
+
+.p-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  margin: 0 12px;
+  flex-shrink: 1;
+  min-width: 20px;
+}
+
+/* ── HEADER BRAND ── */
+.brand-header {
+  text-align: center;
+  padding: 56px 0 48px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 56px;
+}
+
+.brand-name {
+  font-size: clamp(44px, 10vw, 76px);
+  font-weight: 300;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 14px;
+  display: block;
+}
+
+.brand-sub {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--tan-fade);
+  display: block;
+}
+
+/* ── SCREEN 0: BIENVENIDA ── */
+.welcome-copy {
+  text-align: center;
+  padding: 16px 0 48px;
+}
+
+.welcome-lead {
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--white);
+  line-height: 1.35;
+  margin-bottom: 20px;
+  letter-spacing: 0.02em;
+}
+
+.welcome-body {
+  font-size: 16px;
+  color: var(--tan-dim);
+  line-height: 1.75;
+  max-width: 520px;
+  margin: 0 auto 40px;
+}
+
+.how-it-works {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 36px 0;
+  margin-bottom: 48px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  text-align: center;
+}
+
+@media (max-width: 500px) {
+  .how-it-works { grid-template-columns: 1fr; gap: 24px; }
+}
+
+.hw-step {}
+
+.hw-num {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tan-ghost);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.hw-label {
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--tan);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.hw-desc {
+  font-size: 13.5px;
+  color: var(--tan-fade);
+  line-height: 1.55;
+}
+
+/* ── STEP HEADING ── */
+.step-heading {
+  padding: 48px 0 40px;
+}
+
+.step-num {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--tan-fade);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.step-num::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.step-title {
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--white);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+/* ── SERVICE LIST ── */
+.services-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 40px;
+}
+
+.svc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  gap: 16px;
+  transition: all 0.18s;
+  position: relative;
+}
+
+.svc-row:first-child { border-top: 1px solid var(--border); }
+
+.svc-row:hover .svc-title { color: var(--white); }
+.svc-row:hover .svc-arrow { color: var(--tan-dim); transform: translateX(4px); }
+
+.svc-row.selected {
+  background: var(--tan-soft);
+  margin: 0 -20px;
+  padding: 20px 20px;
+  border-radius: 2px;
+  border-color: transparent;
+}
+.svc-row.selected:first-child { border-top-color: transparent; }
+.svc-row.selected .svc-title { color: var(--white); }
+.svc-row.selected .svc-check { opacity: 1; }
+.svc-row.selected .svc-arrow { display: none; }
+
+.svc-left { flex: 1; }
+
+.svc-title {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--tan);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  margin-bottom: 3px;
+  transition: color 0.18s;
+}
+
+.svc-subtitle {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--tan-fade);
+  letter-spacing: 0.02em;
+}
+
+.svc-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.svc-duration {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tan-ghost);
+}
+
+/* Price — hidden by default, revealed on hover/select */
+.svc-price {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--tan);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+  min-width: 96px;
+  text-align: right;
+}
+
+.svc-row:hover .svc-price,
+.svc-row.selected .svc-price {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.svc-arrow {
+  font-size: 18px;
+  color: var(--tan-ghost);
+  transition: color 0.18s, transform 0.18s;
+  flex-shrink: 0;
+  font-style: normal;
+}
+
+.svc-check {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+  color: var(--tan);
+}
+
+/* Detail panel — expands when card selected */
+.svc-detail {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease, padding 0.35s ease;
+}
+
+.svc-row.selected + .svc-detail {
+  max-height: 200px;
+  padding: 0 0 20px;
+}
+
+.svc-detail-inner {
+  font-size: 15px;
+  color: var(--tan-dim);
+  line-height: 1.65;
+  padding: 0 0 0 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 20px;
+}
+
+/* ── FORM ── */
+.form-block { margin-bottom: 48px; }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px 24px;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 520px) { .form-row { grid-template-columns: 1fr; gap: 24px; } }
+
+.field { display: flex; flex-direction: column; gap: 9px; }
+.field.full { grid-column: 1 / -1; }
+
+label {
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--tan-fade);
+  font-weight: 400;
+}
+
+input, textarea {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--white);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 400;
+  padding: 8px 0;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+  border-radius: 0;
+}
+
+input::placeholder, textarea::placeholder { color: var(--tan-ghost); }
+input:focus, textarea:focus { border-bottom-color: var(--tan-dim); }
+textarea { resize: none; min-height: 80px; }
+
+/* ── INFO BLOCK ── */
+.info-block {
+  border-top: 1px solid var(--border);
+  padding: 36px 0;
+  margin-bottom: 48px;
+}
+
+.info-block-title {
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--tan-fade);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.info-block-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.info-items { display: flex; flex-direction: column; gap: 22px; }
+
+.info-item-title {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tan-dim);
+  margin-bottom: 5px;
+}
+
+.info-item-text {
+  font-size: 15px;
+  color: var(--tan-fade);
+  line-height: 1.68;
+}
+
+.global-note {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+  font-style: italic;
+  color: var(--tan-dim);
+}
+
+/* ── RESUMEN FINAL ── */
+.resumen-card {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 28px 28px;
+  margin-bottom: 36px;
+}
+
+.resumen-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.resumen-label {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tan-fade);
+}
+
+.resumen-val {
+  font-size: 17px;
+  color: var(--white);
+  font-weight: 400;
+  text-align: right;
+}
+
+.resumen-price-row {
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+  padding-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.resumen-price-label {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--tan-dim);
+}
+
+.resumen-price-val {
+  font-size: 30px;
+  font-weight: 300;
+  color: var(--white);
+  letter-spacing: 0.01em;
+}
+
+/* ── BOTONES ── */
+.btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.btn {
+  flex: 1;
+  padding: 17px 20px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 1px;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--tan-fade);
+}
+.btn-ghost:hover { border-color: var(--border2); color: var(--tan-dim); }
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--tan-dim);
+}
+.btn-outline:hover { border-color: var(--tan-dim); color: var(--tan); }
+
+.btn-solid {
+  background: var(--tan);
+  border: 1px solid var(--tan);
+  color: var(--bg3);
+  font-weight: 500;
+}
+.btn-solid:hover { background: var(--white); border-color: var(--white); }
+
+.btn:disabled { opacity: 0.25; cursor: not-allowed; }
+.btn:disabled:hover { background: transparent; border-color: var(--border); color: var(--tan-fade); }
+.btn-solid:disabled:hover { background: var(--tan); border-color: var(--tan); color: var(--bg3); }
+
+@media (max-width: 440px) { .btn-row { flex-direction: column; } }
+
+/* ── FOOTER ── */
+footer {
+  text-align: center;
+  padding: 48px 0 0;
+  border-top: 1px solid var(--border);
+  margin-top: 64px;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tan-ghost);
+}
+
+/* ── GEAR / ADMIN ── */
+.gear-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 38px;
+  height: 38px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--tan-ghost);
+  transition: color 0.2s, border-color 0.2s, transform 0.35s;
+  z-index: 100;
+}
+.gear-btn:hover { color: var(--tan-dim); border-color: var(--border2); }
+.gear-btn.open { transform: rotate(90deg); }
+
+.admin-overlay {
+  position: fixed; inset: 0;
+  background: rgba(30,26,22,0.88);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.admin-overlay.open { opacity: 1; pointer-events: all; }
+
+.admin-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  width: 100%;
+  max-width: 680px;
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 36px 32px 48px;
+  transform: translateY(20px);
+  transition: transform 0.2s;
+}
+.admin-overlay.open .admin-panel { transform: translateY(0); }
+
+.admin-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 18px;
+}
+
+.admin-head-title {
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--tan-dim);
+}
+
+.admin-close {
+  background: none; border: none;
+  color: var(--tan-ghost); cursor: pointer;
+  font-size: 18px; line-height: 1;
+  font-family: sans-serif;
+  transition: color 0.2s;
+}
+.admin-close:hover { color: var(--tan); }
+
+.admin-svc { border-top: 1px solid var(--border); padding: 18px 0; }
+
+.admin-svc-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tan-fade);
+  margin-bottom: 12px;
+}
+
+.admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 480px) { .admin-grid { grid-template-columns: 1fr; } }
+
+.admin-field { display: flex; flex-direction: column; gap: 5px; }
+.admin-field.wide { grid-column: 1 / -1; }
+
+.admin-label {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tan-ghost);
+}
+
+.admin-input {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 1px;
+  color: var(--tan);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-weight: 400;
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+.admin-input:focus { border-color: var(--tan-ghost); }
+
+.admin-email-row {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+.admin-save {
+  margin-top: 22px; width: 100%; padding: 13px;
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 1px;
+  color: var(--tan-dim);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 11px; letter-spacing: 0.22em;
+  text-transform: uppercase; cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+  font-weight: 400;
+}
+.admin-save:hover { border-color: var(--tan-dim); color: var(--tan); }
+
+.save-ok {
+  text-align: center; font-size: 12px;
+  letter-spacing: 0.1em; color: var(--tan-dim);
+  margin-top: 8px; height: 14px;
+  font-style: italic; opacity: 0; transition: opacity 0.3s;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 0 — BIENVENIDA
+═══════════════════════════════════════════════ -->
+<div class="screen active" id="s0">
+  <div class="inner">
+    <div class="brand-header">
+      <span class="brand-name">Loworth</span>
+      <span class="brand-sub">Estrategia &amp; Derecho</span>
+    </div>
+
+    <div class="welcome-copy">
+      <p class="welcome-lead">Asesoramiento legal de precisión,<br>desde cualquier parte del mundo.</p>
+      <p class="welcome-body">
+        Cada consulta es una sesión técnica a cargo de nuestro equipo especializado.
+        Online, ágil y orientada a resultados concretos.
+        El proceso toma menos de tres minutos.
+      </p>
+    </div>
+
+    <div class="how-it-works">
+      <div class="hw-step">
+        <span class="hw-num">01</span>
+        <span class="hw-label">Elegí tu consulta</span>
+        <p class="hw-desc">Seleccioná el tipo de sesión según tu necesidad jurídica.</p>
+      </div>
+      <div class="hw-step">
+        <span class="hw-num">02</span>
+        <span class="hw-label">Completá tus datos</span>
+        <p class="hw-desc">Nombre, email y una breve descripción de tu situación.</p>
+      </div>
+      <div class="hw-step">
+        <span class="hw-num">03</span>
+        <span class="hw-label">Reservá tu turno</span>
+        <p class="hw-desc">Elegís fecha y hora en Calendly. Abonas el honorario de forma segura.</p>
+      </div>
+    </div>
+
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-solid" style="max-width:280px;flex:none;" onclick="goTo(1)">Comenzar →</button>
+    </div>
+
+    <footer>Loworth · Estrategia &amp; Derecho · CABA, Argentina</footer>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 1 — ELEGÍ TU CONSULTA
+═══════════════════════════════════════════════ -->
+<div class="screen" id="s1">
+  <div class="inner">
+
+    <div class="progress-wrap">
+      <div class="progress-steps">
+        <div class="p-step done" id="ps0">
+          <div class="p-dot">✓</div>
+          <span class="p-label">Inicio</span>
+        </div>
+        <div class="p-line"></div>
+        <div class="p-step active" id="ps1">
+          <div class="p-dot">1</div>
+          <span class="p-label">Consulta</span>
+        </div>
+        <div class="p-line"></div>
+        <div class="p-step" id="ps2">
+          <div class="p-dot">2</div>
+          <span class="p-label">Tus datos</span>
+        </div>
+        <div class="p-line"></div>
+        <div class="p-step" id="ps3">
+          <div class="p-dot">3</div>
+          <span class="p-label">Confirmar</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-heading">
+      <div class="step-num">Paso 1 de 3</div>
+      <h1 class="step-title">¿Sobre qué necesitás asesorarte?</h1>
+    </div>
+
+    <div class="services-list" id="servicesList"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" style="max-width:120px;flex:none;" onclick="goTo(0)">← Volver</button>
+      <button class="btn btn-solid" id="btn1next" disabled onclick="goTo(2)">Continuar →</button>
+    </div>
+
+    <footer>Loworth · Estrategia &amp; Derecho · CABA, Argentina</footer>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 2 — TUS DATOS
+═══════════════════════════════════════════════ -->
+<div class="screen" id="s2">
+  <div class="inner">
+
+    <div class="progress-wrap">
+      <div class="progress-steps">
+        <div class="p-step done"><div class="p-dot">✓</div><span class="p-label">Inicio</span></div>
+        <div class="p-line"></div>
+        <div class="p-step done"><div class="p-dot">✓</div><span class="p-label">Consulta</span></div>
+        <div class="p-line"></div>
+        <div class="p-step active"><div class="p-dot">2</div><span class="p-label">Tus datos</span></div>
+        <div class="p-line"></div>
+        <div class="p-step"><div class="p-dot">3</div><span class="p-label">Confirmar</span></div>
+      </div>
+    </div>
+
+    <div class="step-heading">
+      <div class="step-num">Paso 2 de 3</div>
+      <h1 class="step-title">Contanos un poco sobre vos.</h1>
+    </div>
+
+    <div class="form-block">
+      <div class="form-row">
+        <div class="field">
+          <label>Nombre completo</label>
+          <input type="text" id="nombre" placeholder="Tu nombre">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="email" placeholder="tu@email.com">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>País de residencia</label>
+          <input type="text" id="pais" placeholder="Argentina">
+        </div>
+        <div class="field">
+          <label>WhatsApp (opcional)</label>
+          <input type="text" id="whatsapp" placeholder="+54 11 …">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field full">
+          <label>Describí brevemente tu situación</label>
+          <textarea id="consulta" placeholder="Contanos de qué trata tu consulta para que podamos prepararnos mejor…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info importante -->
+    <div class="info-block">
+      <div class="info-block-title">Información sobre el servicio</div>
+      <div class="info-items">
+        <div class="info-item">
+          <div class="info-item-title">Modalidad Global &amp; Remota</div>
+          <div class="info-item-text">Todas las consultas se realizan de forma estrictamente online, permitiéndote conectar desde cualquier parte del mundo. Operamos bajo matrícula de CABA.</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-title">Alcance de los Honorarios</div>
+          <div class="info-item-text">Los montos corresponden exclusivamente a la sesión técnica inicial. No incluyen tasas gubernamentales, sellados, aranceles consulares, gestoría de actas, traducciones ni la ejecución posterior del trámite.</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-title">Pagos y Moneda</div>
+          <div class="info-item-text">Valores expresados en pesos argentinos. Para pagos en otras divisas, consultá las opciones disponibles al finalizar la reserva.</div>
+        </div>
+      </div>
+      <div class="global-note">Global Service — Our team is fully qualified to provide professional legal advice in English.</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" style="max-width:120px;flex:none;" onclick="goTo(1)">← Volver</button>
+      <button class="btn btn-solid" onclick="goTo(3)">Continuar →</button>
+    </div>
+
+    <footer>Loworth · Estrategia &amp; Derecho · CABA, Argentina</footer>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 3 — CONFIRMAR
+═══════════════════════════════════════════════ -->
+<div class="screen" id="s3">
+  <div class="inner">
+
+    <div class="progress-wrap">
+      <div class="progress-steps">
+        <div class="p-step done"><div class="p-dot">✓</div><span class="p-label">Inicio</span></div>
+        <div class="p-line"></div>
+        <div class="p-step done"><div class="p-dot">✓</div><span class="p-label">Consulta</span></div>
+        <div class="p-line"></div>
+        <div class="p-step done"><div class="p-dot">✓</div><span class="p-label">Tus datos</span></div>
+        <div class="p-line"></div>
+        <div class="p-step active"><div class="p-dot">3</div><span class="p-label">Confirmar</span></div>
+      </div>
+    </div>
+
+    <div class="step-heading">
+      <div class="step-num">Paso 3 de 3</div>
+      <h1 class="step-title">Revisá y confirmá tu reserva.</h1>
+    </div>
+
+    <div class="resumen-card" id="resumenCard">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" style="max-width:120px;flex:none;" onclick="goTo(2)">← Volver</button>
+      <button class="btn btn-outline" id="btnPagar" disabled>Abonar honorario</button>
+      <button class="btn btn-solid" id="btnAgendar">Agendar turno →</button>
+    </div>
+
+    <footer>Loworth · Estrategia &amp; Derecho · CABA, Argentina</footer>
+  </div>
+</div>
+
+<!-- GEAR -->
+<button class="gear-btn" id="gearBtn" aria-label="Panel del estudio">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </svg>
+</button>
+
+<!-- ADMIN -->
+<div class="admin-overlay" id="adminOverlay">
+  <div class="admin-panel">
+    <div class="admin-head">
+      <span class="admin-head-title">Panel del Estudio</span>
+      <button class="admin-close" id="adminClose">✕</button>
+    </div>
+    <div id="adminBody"></div>
+    <div class="admin-email-row">
+      <div class="admin-label">Email del estudio</div>
+      <input class="admin-input" type="email" id="adminEmail" placeholder="contacto@loworth.com.ar">
+    </div>
+    <button class="admin-save" id="adminSave">Guardar cambios</button>
+    <div class="save-ok" id="saveOk">Cambios guardados</div>
+  </div>
+</div>
+
+<script>
+const DEFAULTS = [
+  { id:'express',        title:'Consulta Express',                   subtitle:'Dudas técnicas puntuales',        desc:'Sesión ágil para resolver una inquietud específica sin análisis de documentación previa. Ideal para una orientación rápida con un profesional.',                                                                                      duration:'20 min', price:45000,  calendly:'https://calendly.com/loworth/20min',                                             pagLink:'https://mpago.la/2SqmdSD' },
+  { id:'general',        title:'Consulta General',                   subtitle:'Diagnóstico y Hoja de Ruta',       desc:'Análisis detallado de tu situación legal, revisión de documentos base y diseño de una estrategia integral de acción.',                                                                                                            duration:'45 min', price:75000,  calendly:'https://calendly.com/loworth/consulta-loworth-staff-45min',                      pagLink:'https://mpago.la/2YpB7rZ' },
+  { id:'marcas',         title:'Marca & Patentes',                   subtitle:'Factibilidad y Registro',           desc:'Análisis de disponibilidad de nombre ante el INPI, asesoramiento sobre clases y plan de protección de activos intangibles.',                                                                                                    duration:'45 min', price:120000, calendly:'https://calendly.com/loworth/consulta-marcas-patentes-loworth-staff',            pagLink:'https://mpago.la/2qG1MYE' },
+  { id:'ciudadanias-ue', title:'Ciudadanías UE',                     subtitle:'Auditoría Documental',              desc:'Revisión técnica de actas, verificación de la línea sucesoria y validación de viabilidad para el armado de tu carpeta.',                                                                                                        duration:'45 min', price:140000, calendly:'https://calendly.com/loworth/consulta-ciudadanias-ue-loworth-staff',            pagLink:'https://mpago.la/2ues79X' },
+  { id:'ciudadania-ar',  title:'Ciudadanía Argentina',               subtitle:'Sesión técnica de viabilidad',     desc:'Análisis de viabilidad de nacionalidad y residencia. Diseñamos el camino legal para tu establecimiento definitivo en el país.',                                                                                                  duration:'45 min', price:120000, calendly:'https://calendly.com/loworth/consulta-ciudadania-argentina-loworth-staff',     pagLink:'https://mpago.la/2qG1MYE' },
+  { id:'visas',          title:'Visas',                              subtitle:'Análisis de perfiles migratorios', desc:'Perfiles para visas de EE. UU., Reino Unido, Australia, NZ, Canadá y Europa. Evaluamos tu elegibilidad antes de iniciar la inversión migratoria.',                                                                                duration:'45 min', price:160000, calendly:'https://calendly.com/loworth/consulta-visas-loworth-staff',                   pagLink:'https://mpago.la/2Fmwqkn' },
+  { id:'legal-digital',  title:'Asesoría Legal Digital',             subtitle:'Cumplimiento Web',                  desc:'Diagnóstico de Términos, Condiciones y Políticas de Privacidad necesarios para proteger tu sitio web o e-commerce.',                                                                                                           duration:'45 min', price:160000, calendly:'https://calendly.com/loworth/consulta-asesoria-legal-digital-loworth-staff', pagLink:'https://mpago.la/2Fmwqkn' }
+];
+
+let _saved = JSON.parse(localStorage.getItem('lw_svcs') || 'null');
+if (_saved && _saved.every(s => !s.pagLink)) _saved = null;
+let svcs = _saved || DEFAULTS;
+let studioEmail = localStorage.getItem('lw_email') || '';
+let sel = null;
+let currentScreen = 0;
+
+const fmt = n => '$\u202F' + Number(n).toLocaleString('es-AR');
+
+/* ── NAVIGATION ── */
+function goTo(n) {
+  document.getElementById('s' + currentScreen).classList.remove('active');
+  currentScreen = n;
+  const next = document.getElementById('s' + n);
+  next.classList.add('active');
+  window.scrollTo(0, 0);
+  if (n === 3) buildResumen();
+}
+
+/* ── RENDER SERVICE LIST ── */
+function renderList() {
+  const list = document.getElementById('servicesList');
+  list.innerHTML = '';
+  svcs.forEach(s => {
+    // Row
+    const row = document.createElement('div');
+    row.className = 'svc-row' + (sel === s.id ? ' selected' : '');
+    row.dataset.id = s.id;
+    row.innerHTML = `
+      <div class="svc-left">
+        <div class="svc-title">${s.title}</div>
+        <div class="svc-subtitle">${s.subtitle}</div>
+      </div>
+      <div class="svc-right">
+        <span class="svc-duration">${s.duration}</span>
+        <span class="svc-price">${fmt(s.price)}</span>
+        <svg class="svc-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10 8 14 16 6"/></svg>
+        <span class="svc-arrow">→</span>
+      </div>`;
+    row.addEventListener('click', () => pickSvc(s.id));
+    list.appendChild(row);
+
+    // Detail panel (expands under selected row)
+    const detail = document.createElement('div');
+    detail.className = 'svc-detail';
+    detail.innerHTML = `<div class="svc-detail-inner">${s.desc}</div>`;
+    list.appendChild(detail);
+  });
+}
+
+function pickSvc(id) {
+  sel = id;
+  renderList();
+  document.getElementById('btn1next').disabled = false;
+}
+
+/* ── RESUMEN ── */
+function buildResumen() {
+  const s = svcs.find(x => x.id === sel);
+  const nombre = document.getElementById('nombre').value || '—';
+  const email  = document.getElementById('email').value  || '—';
+  const pais   = document.getElementById('pais').value   || '—';
+
+  document.getElementById('resumenCard').innerHTML = `
+    <div class="resumen-row">
+      <span class="resumen-label">Consulta</span>
+      <span class="resumen-val">${s ? s.title : '—'}</span>
+    </div>
+    <div class="resumen-row">
+      <span class="resumen-label">Duración</span>
+      <span class="resumen-val">${s ? s.duration : '—'}</span>
+    </div>
+    <div class="resumen-row">
+      <span class="resumen-label">Nombre</span>
+      <span class="resumen-val">${nombre}</span>
+    </div>
+    <div class="resumen-row">
+      <span class="resumen-label">Email</span>
+      <span class="resumen-val">${email}</span>
+    </div>
+    <div class="resumen-row">
+      <span class="resumen-label">País</span>
+      <span class="resumen-val">${pais}</span>
+    </div>
+    <div class="resumen-price-row">
+      <span class="resumen-price-label">Honorario de la sesión</span>
+      <span class="resumen-price-val">${s ? fmt(s.price) : '—'}</span>
+    </div>`;
+
+  const btnA = document.getElementById('btnAgendar');
+  const btnP = document.getElementById('btnPagar');
+  btnA.onclick = () => { if (s) window.open(s.calendly, '_blank'); };
+  btnP.disabled = !(s && s.pagLink);
+  btnP.onclick = () => { if (s && s.pagLink) window.open(s.pagLink, '_blank'); };
+}
+
+/* ── ADMIN ── */
+const gear = document.getElementById('gearBtn');
+const ov   = document.getElementById('adminOverlay');
+
+gear.addEventListener('click', () => {
+  ov.classList.add('open'); gear.classList.add('open'); buildAdmin();
+});
+document.getElementById('adminClose').addEventListener('click', closeAdmin);
+ov.addEventListener('click', e => { if (e.target === ov) closeAdmin(); });
+
+function closeAdmin() {
+  ov.classList.remove('open'); gear.classList.remove('open');
+}
+
+function buildAdmin() {
+  const b = document.getElementById('adminBody');
+  b.innerHTML = '';
+  svcs.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'admin-svc';
+    el.innerHTML = `
+      <div class="admin-svc-label">${s.title}</div>
+      <div class="admin-grid">
+        <div class="admin-field">
+          <div class="admin-label">Precio (ARS)</div>
+          <input class="admin-input" data-i="${i}" data-f="price" type="number" value="${s.price}">
+        </div>
+        <div class="admin-field">
+          <div class="admin-label">Link Mercado Pago</div>
+          <input class="admin-input" data-i="${i}" data-f="pagLink" type="text" value="${s.pagLink}" placeholder="https://mpago.la/…">
+        </div>
+        <div class="admin-field wide">
+          <div class="admin-label">Descripción</div>
+          <input class="admin-input" data-i="${i}" data-f="desc" type="text" value="${s.desc}">
+        </div>
+      </div>`;
+    b.appendChild(el);
+  });
+  document.getElementById('adminEmail').value = studioEmail;
+}
+
+document.getElementById('adminSave').addEventListener('click', () => {
+  document.querySelectorAll('.admin-input[data-i]').forEach(inp => {
+    const i = +inp.dataset.i, f = inp.dataset.f;
+    svcs[i][f] = f === 'price' ? (parseInt(inp.value) || 0) : inp.value;
+  });
+  studioEmail = document.getElementById('adminEmail').value;
+  localStorage.setItem('lw_svcs', JSON.stringify(svcs));
+  localStorage.setItem('lw_email', studioEmail);
+  renderList();
+  const ok = document.getElementById('saveOk');
+  ok.style.opacity = '1';
+  setTimeout(() => ok.style.opacity = '0', 2200);
+});
+
+/* ── INIT ── */
+renderList();
+</script>
+</body>
+</html>
